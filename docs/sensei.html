@@ -363,7 +363,7 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
     if (st.kind === 'set') {
       var s = SETS.filter(function (x) { return x.key === st.set; })[0];
       if (!s) { o.ok = false; o.sum = 'おすすめセットを1つ選んでください。'; return o; }
-      if (s.course) { o.c = s.course; o.sum = s.ic + ' ' + s.t + '（ストーリー）'; }
+      if (s.course) { o.c = s.course; var kk = (CAT.courses.filter(function (x) { return x.id === s.course; })[0] || {}).mode === 'きんきゅう'; o.sum = s.ic + ' ' + s.t + (kk ? '（緊急・安全メーターつき）' : '（ストーリー）'); }
       else if (s.cmpList) { o.cmpList = true; o.sum = s.ic + ' ' + s.t; }
       else { o.ids = s.ids; o.sum = s.ic + ' ' + s.t + '（' + s.ids.length + '場面）'; }
     } else if (st.kind === 'pick') {

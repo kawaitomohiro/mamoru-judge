@@ -21,7 +21,7 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
 <body>
 <iframe id="frame" title="まもるジャッジ！" allow="fullscreen; autoplay"></iframe>
 <div id="fail">ひらけませんでした。<br>ページを よみこみなおしてください。</div>
-<script src="backend.js?v=7634b94c"></script>
+<script src="backend.js?v=622cc090"></script>
 <script>
 (function () {
   var LOG_KEY = 'mjw_log_v1', MAX_LOG = 3000;
@@ -43,7 +43,7 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
       if (ok.length && ok.length < ids.length) L.dropped = ids.length - ok.length;
     } else if (c) {
       var co = readCourses_().filter(function (v) { return v.id === c.toUpperCase(); })[0];
-      if (co) { L.has = true; L.course = co.id; L.courseTitle = co.title; L.courseKinkyu = co.mode === 'きんきゅう'; } else L.bad = true;
+      if (co) { L.has = true; L.course = co.id; L.courseTitle = co.title; L.courseIcon = co.icon; L.courseKinkyu = co.mode === 'きんきゅう'; } else L.bad = true;
     } else if (x) {
       var cx = getCompareSets('').filter(function (v) { return v.id === x.toUpperCase(); })[0];
       if (cx) { L.has = true; L.cmp = cx.id; } else L.bad = true;
@@ -122,7 +122,7 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
     }, 30);
   };
 
-  document.getElementById('frame').src = 'app.html?v=7634b94c';
+  document.getElementById('frame').src = 'app.html?v=622cc090';
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
