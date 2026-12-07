@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>まもるジャッジ！</title>
+<meta name="description" content="絵の中の危険を見つけて、どうするかをジャッジする 安全教育アプリ（無料・登録なし）">
+<meta name="theme-color" content="#1b3f6b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
+#frame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#fff8e6; }
+#fail { display:none; position:fixed; inset:0; align-items:center; justify-content:center; padding:16px; text-align:center;
+  font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif; font-size:20px; font-weight:800; color:#16202c; line-height:1.7; }
+#fail.on { display:flex; }
+</style>
+</head>
+<body>
+<iframe id="frame" title="まもるジャッジ！" allow="fullscreen; autoplay"></iframe>
+<div id="fail">ひらけませんでした。<br>ページを よみこみなおしてください。</div>
+<script src="backend.js?v=88cb0ff4"></script>
+<script>
+(function () {
+  var LOG_KEY = 'mjw_log_v1', MAX_LOG = 3000;
+  var YURE = ['なし', 'よわい', 'ふつう', 'つよい'];
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+  /* ---- リンクの中身を読む（先生がえらんだ物）。読めない所は すてて、ふつうに遊べる形にする ---- */
+  function readLink() {
+    var q = new URLSearchParams(location.search), L = { has: false, bad: false };
+    if (q.get('v') === 'learn') L.learn = true;
+    var known = {};
+    try { readScenes_().forEach(function (s) { if (s.active) known[s.id] = true; }); } catch (e) {}
+    var s = q.get('s'), c = q.get('c'), x = q.get('x');
+    if (s) {
+      var ids = s.split('.').map(function (v) { return v.trim().toUpperCase(); }).filter(Boolean);
+      var ok = ids.filter(function (id, i) { return known[id] && ids.indexOf(id) === i; }).slice(0, 30);
+      if (ok.length) { L.has = true; L.ids = ok; } else L.bad = true;
+      if (ok.length < ids.length) L.part = true;
+    } else if (c) {
+      var co = readCourses_().filter(function (v) { return v.id === c.toUpperCase(); })[0];
+      if (co) { L.has = true; L.course = co.id; L.courseKinkyu = co.mode === 'きんきゅう'; } else L.bad = true;
+    } else if (x) {
+      var cx = getCompareSets('').filter(function (v) { return v.id === x.toUpperCase(); })[0];
+      if (cx) { L.has = true; L.cmp = cx.id; } else L.bad = true;
+    }
+    var m = q.get('m');
+    L.play = (m === 'tossa' || m === 'free') ? m : 'jikkuri';
+    if (q.get('m') === 'compare' && !L.has) { L.has = true; L.cmpList = true; }
+    var lv = q.get('lv'); L.lv = (lv === '1' || lv === '2' || lv === '3') ? lv : '';
+    var y = q.get('yomi'); L.yomi = (y === '1' || y === '0') ? y : '';
+    var f = q.get('moji'); L.moji = (f === '0' || f === '1' || f === '2') ? f : '';
+    var sec = parseInt(q.get('sec'), 10); L.sec = (sec >= 3 && sec <= 30) ? sec : 0;
+    var yr = parseInt(q.get('yure'), 10); L.yure = (yr >= 0 && yr <= 3) ? YURE[yr] : '';
+    L.free = q.get('free') !== '0';
+    L.t = String(q.get('t') || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 60);
+    L.tryOnly = q.get('try') === '1';
+    if (!L.has) { L.free = true; }
+    return L;
+  }
+
+  /* ---- この端末の記録（名前なし）。開くたびに シートへ もどす ---- */
+  function restoreLog() {
+    var rows = [];
+    try { rows = JSON.parse(lsGet(LOG_KEY) || '[]'); } catch (e) { rows = []; }
+    if (!Array.isArray(rows) || !rows.length) return;
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('記録');
+    var start = sh.getLastRow() + 1;
+    rows.forEach(function (r, i) { if (Array.isArray(r)) sh.getRange(start + i, 1, 1, r.length).setValues([r]); });
+  }
+  function persistLog() {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('記録');
+    var n = sh.getLastRow(); if (n < 2) { lsSet(LOG_KEY, '[]'); return; }
+    var rows = sh.rows.slice(1, n).slice(-MAX_LOG);
+    if (!lsSet(LOG_KEY, JSON.stringify(rows))) lsSet(LOG_KEY, JSON.stringify(rows.slice(-500)));
+  }
+  window.__mjwClearLog = function () {
+    try { localStorage.removeItem(LOG_KEY); } catch (e) {}
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('記録');
+    sh.rows = sh.rows.slice(0, 1);
+  };
+
+  var L;
+  try {
+    __mjLoadState();
+    Object.keys(__MJ.imgNames).forEach(function (n) { __MJ.img[n] = __MJ.imgNames[n]; });
+    restoreLog();
+    L = readLink();
+    writeConf_('つかうレベル', L.lv || '1,2,3');
+    writeConf_('読み上げ既定', L.yomi === '1' ? 'すべてON' : (L.yomi === '0' ? 'OFF' : 'レベル1のみ'));
+    if (L.sec) writeConf_('とっさモードの秒数', String(L.sec));
+    if (L.yure) writeConf_('ゆれの強さ', L.yure);
+    writeConf_('記録をとる', L.tryOnly ? 'OFF' : 'ON');
+    if (L.ids) {
+      var ms = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('ミッション');
+      L.ids.forEach(function (id, i) { ms.getRange(i + 2, 1, 1, 6).setValues([['○', 'web', 'web', id, String(i + 1), 'リンク']]); });
+    }
+    if (L.moji) lsSet('mj_font', L.moji);
+    window.__MJW = { link: L };
+  } catch (e) {
+    document.getElementById('frame').style.display = 'none';
+    document.getElementById('fail').classList.add('on');
+    return;
+  }
+
+  /* 画面（iframe）からの呼び出し。google.script.run と同じく あとから返す */
+  window.__mjRpc = function (fn, args, ok, ng) {
+    setTimeout(function () {
+      var out, err = null;
+      try {
+        var f = window[fn];
+        if (typeof f !== 'function' || fn.charAt(fn.length - 1) === '_' || fn.indexOf('__') === 0) throw new Error('つうしんが うまく いきませんでした');
+        var r = f.apply(null, JSON.parse(JSON.stringify(args || [])));
+        out = JSON.parse(JSON.stringify(r === undefined ? null : r));
+        if (fn === 'saveAnswers' && out && out.count) persistLog();
+      } catch (e) { err = { message: (e && e.message) || 'エラー' }; }
+      try { if (err) { if (ng) ng(err); } else if (ok) ok(out); } catch (e2) {}
+    }, 30);
+  };
+
+  document.getElementById('frame').src = 'app.html?v=88cb0ff4';
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+})();
+</script>
+</body>
+</html>
