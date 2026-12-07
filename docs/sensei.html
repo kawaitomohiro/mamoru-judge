@@ -74,7 +74,9 @@ select,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:1
 .note{font-size:14px;color:var(--ink2);margin:10px 0 0}
 .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
 .more .btn{width:100%}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;font-weight:800;border-radius:12px;padding:10px 18px;transition:transform .25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#jump{display:none}
+@media (max-width:900px){ #jump{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:15;text-align:center;font-weight:900;color:#fff;background:var(--green);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:12px;text-decoration:none} .wrap{padding-bottom:110px} #jump.off{display:none} }
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;font-weight:800;border-radius:12px;padding:10px 18px;transition:transform .25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
 #toast.on{transform:translateX(-50%) translateY(0)}
 #big{display:none;position:fixed;inset:0;z-index:30;background:#fff;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
 #big.on{display:flex}
@@ -93,42 +95,42 @@ select,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:1
 <div class="wrap">
 <header>
   <h1>まもる<em>ジャッジ</em>！ 先生用</h1>
-  <p class="lead">学ばせたい場面と やり方を えらぶと、子どもに くばる リンクと QR が できます。</p>
-  <span class="privacy">名前も 記録も 集めません。子どもの記録は、それぞれの端末の中にだけ 残ります。</span>
+  <p class="lead">学ばせたい場面とやり方を選ぶと、子どもに配るリンクとQRができます。</p>
+  <span class="privacy">名前も記録も集めません。子どもの記録は、それぞれの端末の中にだけ残ります。</span>
 </header>
 
 <div class="cols">
 <main>
   <section class="card">
-    <h2><span class="n"><span>1</span></span>なにを させる？</h2>
+    <h2><span class="n"><span>1</span></span>何をさせる？</h2>
     <div class="tabs" role="tablist">
       <button class="tab on" data-k="set" type="button">おすすめセット</button>
-      <button class="tab" data-k="pick" type="button">場面を えらぶ</button>
-      <button class="tab" data-k="cmp" type="button">くらべて ジャッジ</button>
-      <button class="tab" data-k="all" type="button">子どもに まかせる</button>
+      <button class="tab" data-k="pick" type="button">場面を選ぶ</button>
+      <button class="tab" data-k="cmp" type="button">くらべてジャッジ</button>
+      <button class="tab" data-k="all" type="button">子どもに任せる</button>
     </div>
     <div id="pSet"><div class="sets" id="sets"></div></div>
     <div id="pPick" hidden>
       <div class="filters">
         <span class="lb">レベル</span>
-        <button class="chip on" data-lv="" type="button">ぜんぶ</button>
+        <button class="chip on" data-lv="" type="button">すべて</button>
         <button class="chip" data-lv="1" type="button">低</button>
         <button class="chip" data-lv="2" type="button">中</button>
         <button class="chip" data-lv="3" type="button">高</button>
       </div>
       <div class="filters">
-        <label class="lb" for="fKind">しゅるい</label><select id="fKind"></select>
-        <label class="lb" for="fPlace">ばしょ</label><select id="fPlace"></select>
+        <label class="lb" for="fKind">種類</label><select id="fKind"></select>
+        <label class="lb" for="fPlace">場所</label><select id="fPlace"></select>
       </div>
       <div class="slist" id="slist"></div>
       <div class="tray" id="tray"></div>
     </div>
     <div id="pCmp" hidden>
-      <p class="muted" style="margin-top:0">にているのに 正しい行動が 逆になる 2つの場面を ならべて考えます。</p>
+      <p class="muted" style="margin-top:0">似ているのに正しい行動が逆になる2つの場面を並べて考えます。</p>
       <div class="sets" id="cmps"></div>
     </div>
     <div id="pAll" hidden>
-      <p style="margin:0">しぼらずに 全81場面と 4つのモードから 子どもが えらびます。家庭学習や 自由な時間に。</p>
+      <p style="margin:0">しぼらずに、全81場面と4つのモードから子どもが選びます。家庭学習や自由な時間に。</p>
     </div>
   </section>
 
@@ -137,16 +139,16 @@ select,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:1
     <div class="row" id="modeOpts">
       <button class="opt on" data-m="jikkuri" type="button">じっくり（さがす→考える→えらぶ）</button>
       <button class="opt" data-m="tossa" type="button">とっさ（時間内に決める）</button>
-      <button class="opt" data-m="free" type="button">子どもが えらぶ</button>
+      <button class="opt" data-m="free" type="button">子どもが選ぶ</button>
     </div>
     <p class="muted" id="modeNote" style="margin:8px 0 0"></p>
   </section>
 
   <section class="card">
-    <h2><span class="n"><span id="n3">3</span></span>子どもの 画面</h2>
+    <h2><span class="n"><span id="n3">3</span></span>子どもの画面</h2>
     <div class="field"><span class="lb">レベル</span>
       <div class="row" id="lvOpts">
-        <button class="opt" data-v="" type="button">子どもが えらぶ</button>
+        <button class="opt" data-v="" type="button">子どもが選ぶ</button>
         <button class="opt" data-v="1" type="button">★ 低学年</button>
         <button class="opt" data-v="2" type="button">★★ 中学年</button>
         <button class="opt on" data-v="3" type="button">★★★ 高学年</button>
@@ -154,60 +156,59 @@ select,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:1
     </div>
     <div class="field"><span class="lb">読み上げ</span>
       <div class="row" id="yomiOpts">
-        <button class="opt on" data-v="" type="button">低学年だけ ON</button>
-        <button class="opt" data-v="1" type="button">いつも ON</button>
+        <button class="opt on" data-v="" type="button">低学年だけON</button>
+        <button class="opt" data-v="1" type="button">いつもON</button>
         <button class="opt" data-v="0" type="button">OFF</button>
       </div>
     </div>
     <div class="field"><span class="lb">文字の大きさ</span>
       <div class="row" id="mojiOpts">
-        <button class="opt on" data-v="" type="button">子どもの まま</button>
+        <button class="opt on" data-v="" type="button">子どもの設定のまま</button>
         <button class="opt" data-v="0" type="button">標準</button>
         <button class="opt" data-v="1" type="button">大</button>
         <button class="opt" data-v="2" type="button">特大</button>
       </div>
     </div>
-    <div class="field" id="secField"><span class="lb">とっさの 秒数</span>
+    <div class="field" id="secField"><span class="lb">とっさの秒数</span>
       <div class="row" id="secOpts">
-        <button class="opt" data-v="5" type="button">5秒</button>
         <button class="opt on" data-v="10" type="button">10秒</button>
         <button class="opt" data-v="15" type="button">15秒</button>
         <button class="opt" data-v="20" type="button">20秒</button>
       </div>
     </div>
-    <div class="field"><span class="lb">ゆれの 演出</span>
+    <div class="field"><span class="lb">ゆれの演出</span>
       <div class="row" id="yureOpts">
         <button class="opt" data-v="0" type="button">なし</button>
         <button class="opt on" data-v="1" type="button">よわい</button>
         <button class="opt" data-v="2" type="button">ふつう</button>
       </div>
-      <p class="help">酔いやすい子が いれば「なし」に。</p>
+      <p class="help">酔いやすい子がいれば「なし」に。</p>
     </div>
     <div class="field" id="freeField"><span class="lb">おわったあと</span>
       <div class="row" id="freeOpts">
-        <button class="opt on" data-v="1" type="button">ほかの場面も あそんでよい</button>
-        <button class="opt" data-v="0" type="button">えらんだ物だけ</button>
+        <button class="opt on" data-v="1" type="button">ほかの場面も遊んでよい</button>
+        <button class="opt" data-v="0" type="button">選んだものだけ</button>
       </div>
     </div>
-    <div class="field"><label class="lb" for="meate">きょうの めあて（子どもの はじめの画面に 出ます・40字まで）</label>
+    <div class="field"><label class="lb" for="meate">今日のめあて（子どもの最初の画面に出ます・40字まで）</label>
       <input type="text" id="meate" maxlength="40" placeholder="れい：休み時間に ゆれたら、どうする？">
     </div>
   </section>
 </main>
 
 <aside class="out">
-  <section class="card">
-    <h2>くばる リンク</h2>
+  <section class="card" id="outCard">
+    <h2>配るリンク</h2>
     <p class="sum" id="sum"></p>
-    <textarea id="url" readonly aria-label="子どもに くばる リンク"></textarea>
+    <textarea id="url" readonly aria-label="子どもに配るリンク"></textarea>
     <div class="qr" id="qr"></div>
     <div class="btns">
       <button class="btn go" id="bCopy" type="button">コピー</button>
       <button class="btn" id="bTry" type="button">▶ ためす</button>
-      <button class="btn sub" id="bBig" type="button">QRを 大きく</button>
-      <button class="btn sub" id="bPrint" type="button">QRを 印刷</button>
+      <button class="btn sub" id="bBig" type="button">QRを大きく</button>
+      <button class="btn sub" id="bPrint" type="button">QRを印刷</button>
     </div>
-    <p class="note">「ためす」は 記録を残さずに 子どもの画面を 開きます。Google Classroom などには コピーした リンクを 貼ってください。</p>
+    <p class="note">「ためす」は記録を残さずに子どもの画面を開きます。Google Classroomなどにはコピーしたリンクを貼ってください。電子黒板に映すときは「QRを大きく」を使ってください。</p>
   </section>
 </aside>
 </div>
@@ -219,7 +220,7 @@ select,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:1
     <a class="btn sub" id="lnkGuide" href="#" target="_blank" rel="noopener">📖 つかいかたガイド</a>
     <a class="btn sub" id="lnkX" href="#" target="_blank" rel="noopener">𝕏 感想を投稿</a>
   </div>
-  <p class="note">クラス全員の答えの分かれ方（ダッシュボード）や、名簿・自校の写真を使いたいときは、スプレッドシートをコピーして使う GAS版をどうぞ（つかいかたガイドの「はじめての5分」）。</p>
+  <p class="note">クラス全員の答えの分かれ方（ダッシュボード）や、名簿・自校の写真を使いたいときは、スプレッドシートをコピーして使うGAS版をどうぞ（つかいかたガイドの「はじめての5分」）。</p>
 </section>
 </div>
 
@@ -229,6 +230,7 @@ select,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:1
   <div id="bigQr"></div>
   <p class="bu" id="bigU"></p>
 </div>
+<a id="jump" href="#outCard">リンクとQRを見る ↓</a>
 <div id="toast" role="status"></div>
 
 <script src="qrcode.js"></script>
@@ -240,20 +242,24 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lvName(lv) { return String(lv).split(',').map(function (v) { return { '1': '低', '2': '中', '3': '高' }[v.trim()] || ''; }).join('・'); }
   var byId = {}; CAT.scenes.forEach(function (s) { byId[s.id] = s; });
+  function lvsOf(ids) { var o = {}; ids.forEach(function (id) { var s = byId[id]; if (s) String(s.lv).split(',').forEach(function (v) { o[v.trim()] = 1; }); }); return Object.keys(o).sort(); }
+  function lvSpan(ids) { return lvName(lvsOf(ids).join(',')); }
   var st = { kind: 'set', set: '', picked: [], cmp: '', m: 'jikkuri', lv: '3', yomi: '', moji: '', sec: '10', yure: '1', free: '1', fLv: '', fKind: '', fPlace: '' };
 
   /* ---- おすすめセット（中身は いまある コースと場面だけで作る） ---- */
   var SETS = [];
-  var courseNote = { K3: '避難訓練の 前に', K1: '大きな地震が 続けて おきる', K2: '雨の季節・台風の 前に', S1: '防犯・下校の 前に', S2: 'ネット・SNSの 学習に', S3: 'はじめての おつかいの 前に' };
+  var courseNote = { K3: '避難訓練の前に', K1: '大きな地震が続けて起きる', K2: '雨の季節・台風の前に', S1: '防犯・下校の前に', S2: 'ネット・SNSの学習に', S3: '初めてのおつかいの前に' };
   ['K3', 'K1', 'K2', 'S1', 'S2', 'S3'].forEach(function (id) {
     var c = CAT.courses.filter(function (x) { return x.id === id; })[0]; if (!c) return;
-    SETS.push({ key: 'c' + id, ic: c.icon, t: c.title, d: (courseNote[id] || '') + '。' + c.ids.length + '場面の つづきもの（' + lvName(c.lv) + '学年）', course: id, lv: String(c.lv).split(',').pop().trim() });
+    SETS.push({ key: 'c' + id, ic: c.icon, t: c.title, d: (courseNote[id] || '') + '。' + c.ids.length + '場面のつづきもの（' + lvName(c.lv) + '学年）', course: id, lv: String(c.lv).split(',').pop().trim() });
   });
   var split = CAT.scenes.filter(function (s) { return s.split; }).map(function (s) { return s.id; });
-  if (split.length) SETS.push({ key: 'split', ic: '💬', t: '答えが 分かれる問題', d: '正解を 1つに 決めずに 話し合う ' + split.length + '場面（中・高学年）', ids: split, lv: '3' });
-  var vac = CAT.scenes.filter(function (s) { return ['家', '川', '海', 'こうえん', 'まち'].indexOf(s.place) >= 0 && String(s.lv).indexOf('2') >= 0; }).map(function (s) { return s.id; }).slice(0, 10);
-  if (vac.length) SETS.push({ key: 'vac', ic: '🏖️', t: '長い 休みの 前に', d: '家・まち・川・海・こうえん の ' + vac.length + '場面', ids: vac, lv: '2' });
-  SETS.push({ key: 'cmpall', ic: '⚖️', t: 'くらべて ジャッジ', d: 'にているのに 答えが 逆の 組から 子どもが えらぶ（' + CAT.compare.length + '組）', cmpList: true });
+  if (split.length) SETS.push({ key: 'split', ic: '💬', t: '答えが分かれる問題', d: '正解を1つに決めずに話し合う' + split.length + '場面（' + lvSpan(split) + '学年）', ids: split, lv: '3' });
+  var VPL = ['家', 'まち', '川', '海', 'こうえん'], vac = [];
+  VPL.forEach(function (pl) { var x = CAT.scenes.filter(function (s) { return s.place === pl; })[0]; if (x) vac.push(x.id); });
+  CAT.scenes.forEach(function (s) { if (vac.length < 10 && VPL.indexOf(s.place) >= 0 && vac.indexOf(s.id) < 0) vac.push(s.id); });
+  if (vac.length) SETS.push({ key: 'vac', ic: '🏖️', t: '長い休みの前に', d: '家・まち・川・海・こうえんの' + vac.length + '場面（' + lvSpan(vac) + '学年）', ids: vac, lv: '3' });
+  SETS.push({ key: 'cmpall', ic: '⚖️', t: 'くらべてジャッジ', d: '似ているのに答えが逆の組から、子どもが選ぶ（' + CAT.compare.length + '組）', cmpList: true });
 
   function drawSets() {
     $('sets').innerHTML = SETS.map(function (s) {
@@ -264,7 +270,10 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
     var b = e.target.closest('.set'); if (!b) return;
     st.set = b.getAttribute('data-k');
     var s = SETS.filter(function (x) { return x.key === st.set; })[0];
-    if (s && s.lv) setOpt('lvOpts', 'lv', s.lv);
+    var msg = [];
+    if (s && s.lv && s.lv !== st.lv) { setOpt('lvOpts', 'lv', s.lv); msg.push('レベルを' + { '1': '低', '2': '中', '3': '高' }[s.lv] + '学年にしました'); }
+    if ($('meate').value.trim()) msg.push('めあてがこのセットに合っているか確かめてください');
+    if (msg.length) toast(msg.join('。'));
     drawSets(); update();
   });
 
@@ -282,21 +291,21 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
       return '<label class="srow' + (on ? ' on' : '') + '"><input type="checkbox" data-id="' + s.id + '"' + (on ? ' checked' : '') + '>'
         + '<span><span class="t">' + esc(s.title) + '</span><br><span class="m"><span class="pill">' + esc(s.kind) + '</span><span class="pill">📍' + esc(s.place) + '</span>'
         + '<span class="pill">' + lvName(s.lv) + '</span>' + (s.split ? '<span class="pill sp">話し合い</span>' : '') + '</span></span></label>';
-    }).join('') : '<p class="muted" style="padding:12px;margin:0">あてはまる場面が ありません。</p>';
+    }).join('') : '<p class="muted" style="padding:12px;margin:0">当てはまる場面がありません。</p>';
     drawTray();
   }
   function drawTray() {
     $('tray').innerHTML = st.picked.length
-      ? '<b>えらんだ場面 ' + st.picked.length + 'こ</b>（この じゅんばんで 出ます・30こまで）<ol>' + st.picked.map(function (id, i) {
-        return '<li>' + esc(byId[id] ? byId[id].title : id) + '<button type="button" data-up="' + i + '" aria-label="上へ">↑</button><button type="button" data-rm="' + i + '" aria-label="はずす">はずす</button></li>';
+      ? '<b>選んだ場面 ' + st.picked.length + '個</b>（この順番で出ます・30個まで）<ol>' + st.picked.map(function (id, i) {
+        return '<li>' + esc(byId[id] ? byId[id].title : id) + '<button type="button" data-up="' + i + '" aria-label="上へ">↑</button><button type="button" data-rm="' + i + '" aria-label="外す">外す</button></li>';
       }).join('') + '</ol>'
-      : '<span class="muted">チェックした じゅんに 出ます。</span>';
+      : '<span class="muted">チェックした順に出ます。</span>';
   }
   $('slist').addEventListener('change', function (e) {
     var id = e.target.getAttribute('data-id'); if (!id) return;
     var i = st.picked.indexOf(id);
     if (e.target.checked && i < 0) {
-      if (st.picked.length >= 30) { e.target.checked = false; toast('30こまでです'); return; }
+      if (st.picked.length >= 30) { e.target.checked = false; toast('30個までです'); return; }
       st.picked.push(id);
     } else if (!e.target.checked && i >= 0) st.picked.splice(i, 1);
     e.target.closest('.srow').classList.toggle('on', e.target.checked);
@@ -353,18 +362,18 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
     var o = { kind: st.kind, ok: true, sum: '' };
     if (st.kind === 'set') {
       var s = SETS.filter(function (x) { return x.key === st.set; })[0];
-      if (!s) { o.ok = false; o.sum = 'おすすめセットを 1つ えらんでください。'; return o; }
+      if (!s) { o.ok = false; o.sum = 'おすすめセットを1つ選んでください。'; return o; }
       if (s.course) { o.c = s.course; o.sum = s.ic + ' ' + s.t + '（ストーリー）'; }
       else if (s.cmpList) { o.cmpList = true; o.sum = s.ic + ' ' + s.t; }
       else { o.ids = s.ids; o.sum = s.ic + ' ' + s.t + '（' + s.ids.length + '場面）'; }
     } else if (st.kind === 'pick') {
-      if (!st.picked.length) { o.ok = false; o.sum = '場面に チェックを 入れてください。'; return o; }
-      o.ids = st.picked.slice(); o.sum = 'えらんだ ' + o.ids.length + '場面';
+      if (!st.picked.length) { o.ok = false; o.sum = '場面にチェックを入れてください。'; return o; }
+      o.ids = st.picked.slice(); o.sum = '選んだ' + o.ids.length + '場面';
     } else if (st.kind === 'cmp') {
       var c = CAT.compare.filter(function (x) { return x.id === st.cmp; })[0];
-      if (!c) { o.ok = false; o.sum = 'くらべる組を 1つ えらんでください。'; return o; }
+      if (!c) { o.ok = false; o.sum = 'くらべる組を1つ選んでください。'; return o; }
       o.x = c.id; o.sum = c.icon + ' くらべて：' + c.title;
-    } else { o.sum = '全81場面から 子どもが えらぶ'; }
+    } else { o.sum = '全81場面から子どもが選ぶ'; }
     return o;
   }
   function buildUrl(o, tryOnly) {
@@ -397,20 +406,24 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
     $('n3').textContent = pick ? '3' : '2';
     $('secField').hidden = !(pick && st.m === 'tossa');
     $('freeField').hidden = st.kind === 'all' || (pick && st.m === 'free');
-    $('modeNote').textContent = st.m === 'free' ? '子どもの メニューに「先生が えらんだ 場面」が 出ます。ほかの モードも えらべます。' : 'リンクを 開いて「はじめる」を 押すと、えらんだ 場面が すぐ 始まります。';
-    $('sum').textContent = cur.sum;
+    $('modeNote').textContent = st.m === 'free' ? '子どものメニューに「先生が えらんだ 場面」が出ます。ほかのモードも選べます。' : 'リンクを開いて「はじめる」を押すと、選んだ場面がすぐ始まります。';
+    var setLv = [];
+    if (cur.ids) setLv = lvsOf(cur.ids);
+    if (cur.c) { var cc = CAT.courses.filter(function (x) { return x.id === cur.c; })[0]; if (cc) setLv = String(cc.lv).split(',').map(function (v) { return v.trim(); }); }
+    var warn = (st.lv && setLv.length && setLv.indexOf(st.lv) < 0) ? '（注意：この内容は' + lvName(setLv.join(',')) + '学年向けです）' : '';
+    $('sum').textContent = cur.sum + warn;
     ['bCopy', 'bTry', 'bBig', 'bPrint'].forEach(function (id) { $(id).disabled = !cur.ok; });
     if (!cur.ok) { curUrl = ''; $('url').value = ''; $('qr').innerHTML = ''; return; }
     curUrl = buildUrl(cur, false);
     $('url').value = curUrl;
-    try { $('qr').innerHTML = qrSvg(curUrl, 4); } catch (e) { $('qr').innerHTML = '<p class="muted">QRを 作れませんでした（めあてを 短くしてください）</p>'; }
+    try { $('qr').innerHTML = qrSvg(curUrl, 4); } catch (e) { $('qr').innerHTML = '<p class="muted">QRを作れませんでした（めあてを短くしてください）</p>'; }
   }
 
   var toastT = 0;
   function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { $('toast').classList.remove('on'); }, 2200); }
   $('bCopy').addEventListener('click', function () {
     if (!curUrl) return;
-    function fallback() { $('url').focus(); $('url').select(); try { document.execCommand('copy'); toast('コピーしました'); } catch (e) { toast('リンクを えらんで コピーしてください'); } }
+    function fallback() { $('url').focus(); $('url').select(); try { document.execCommand('copy'); toast('コピーしました'); } catch (e) { toast('リンクを選んでコピーしてください'); } }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(curUrl).then(function () { toast('コピーしました'); }, fallback);
     else fallback();
   });
@@ -435,6 +448,7 @@ var GUIDE = "https://script.google.com/macros/s/AKfycbwu7Lkp9PfIM55UtiF1lGlcU6h2
   $('lnkGuide').href = GUIDE ? GUIDE + '?t=start' : '#';
   if (!GUIDE) $('lnkGuide').style.display = 'none';
 
+  try { new IntersectionObserver(function (es) { $('jump').classList.toggle('off', es[0].isIntersecting); }).observe($('outCard')); } catch (e) {}
   drawSets(); drawList(); drawCmp(); update();
 })();
 </script>

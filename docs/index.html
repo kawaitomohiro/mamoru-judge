@@ -21,7 +21,7 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
 <body>
 <iframe id="frame" title="まもるジャッジ！" allow="fullscreen; autoplay"></iframe>
 <div id="fail">ひらけませんでした。<br>ページを よみこみなおしてください。</div>
-<script src="backend.js?v=88cb0ff4"></script>
+<script src="backend.js?v=7634b94c"></script>
 <script>
 (function () {
   var LOG_KEY = 'mjw_log_v1', MAX_LOG = 3000;
@@ -40,10 +40,10 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
       var ids = s.split('.').map(function (v) { return v.trim().toUpperCase(); }).filter(Boolean);
       var ok = ids.filter(function (id, i) { return known[id] && ids.indexOf(id) === i; }).slice(0, 30);
       if (ok.length) { L.has = true; L.ids = ok; } else L.bad = true;
-      if (ok.length < ids.length) L.part = true;
+      if (ok.length && ok.length < ids.length) L.dropped = ids.length - ok.length;
     } else if (c) {
       var co = readCourses_().filter(function (v) { return v.id === c.toUpperCase(); })[0];
-      if (co) { L.has = true; L.course = co.id; L.courseKinkyu = co.mode === 'きんきゅう'; } else L.bad = true;
+      if (co) { L.has = true; L.course = co.id; L.courseTitle = co.title; L.courseKinkyu = co.mode === 'きんきゅう'; } else L.bad = true;
     } else if (x) {
       var cx = getCompareSets('').filter(function (v) { return v.id === x.toUpperCase(); })[0];
       if (cx) { L.has = true; L.cmp = cx.id; } else L.bad = true;
@@ -57,7 +57,7 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
     var sec = parseInt(q.get('sec'), 10); L.sec = (sec >= 3 && sec <= 30) ? sec : 0;
     var yr = parseInt(q.get('yure'), 10); L.yure = (yr >= 0 && yr <= 3) ? YURE[yr] : '';
     L.free = q.get('free') !== '0';
-    L.t = String(q.get('t') || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 60);
+    L.t = String(q.get('t') || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40);
     L.tryOnly = q.get('try') === '1';
     if (!L.has) { L.free = true; }
     return L;
@@ -122,7 +122,7 @@ html, body { margin:0; height:100%; background:#fff8e6; overflow:hidden; }
     }, 30);
   };
 
-  document.getElementById('frame').src = 'app.html?v=88cb0ff4';
+  document.getElementById('frame').src = 'app.html?v=7634b94c';
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});

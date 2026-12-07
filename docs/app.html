@@ -604,6 +604,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0
 .wbClear{font:inherit;font-size:.85em;font-weight:700;color:var(--ink2);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px}
 .wbTry{position:fixed;right:10px;bottom:10px;z-index:60;background:#6b3fa0;color:#fff;font-weight:900;
   border-radius:999px;padding:6px 16px;font-size:14px;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap}
+.wbTeacher{text-align:center;margin:4px 0 24px;font-size:.85em}
+.wbTeacher a{color:var(--ink2)}
+/* アプリ名を 言葉の途中で 折らない（せまい画面は 字を小さく） */
+.logo em{white-space:nowrap}
+@media (max-width:480px){ .hero .logo{font-size:clamp(28px,10.5vw,48px);white-space:nowrap} }
+/* きょうの ふりかえり */
+.wbFuriItem{border-top:2px dashed #d8ccb6;padding:10px 0}
+.wbFuriItem:first-child{border-top:0}
+.wbFuriT{font-weight:900;margin-bottom:4px}
+.wbFuriItem details{margin-top:6px}
+.wbFuriItem summary{cursor:pointer;font-weight:800;color:var(--sky)}
+.wbFuriItem ul{margin:6px 0 0;padding-left:1.2em}
+.wbFuriItem li{margin:4px 0}
+.wbFuriItem .mk{display:inline-block;min-width:1.6em;text-align:center;font-weight:900;border-radius:6px;color:#fff;background:var(--ng)}
+.wbFuriItem .mk.ok{background:var(--ok)} .wbFuriItem .mk.mid{background:#c47a00}
+/* くらべて：答える前は ワンポイント（答え）を かくす */
+#scCompare:not(.wbAnswered) .cmptip{visibility:hidden}
 /* 子どもの画面には Xのカードを出さない（★11 先生側だけ） */
 #xCard{display:none!important}
 /* 先生の学び だけを見る画面（?v=learn） */
@@ -3895,19 +3912,20 @@ function hideXCard(){ clearTimeout(xCardTimer); $('xCard').classList.remove('on'
   var meate = '';
   if (L.has) {
     if (L.t) meate = L.t;
-    else if (L.course) meate = 'ストーリー：つづきものの お話に ちょうせん';
+    else if (L.course) meate = (L.courseKinkyu ? '🚨 ' : '🎬 ') + (L.courseTitle || 'つづきものの お話');
     else if (L.cmp || L.cmpList) meate = 'くらべて ジャッジ：にているのに 答えが 逆';
-    else meate = '先生が えらんだ ' + L.ids.length + 'こ の 場面に ちょうせん';
+    else meate = '先生が えらんだ ' + L.ids.length + 'この 場面に ちょうせん';
     heroTag.innerHTML = '<span class="wbMeateLb">きょうの がくしゅう</span><span class="wbMeate"></span>';
     heroTag.querySelector('.wbMeate').textContent = meate;
+    $('topInfo').style.display = 'none';   // しぼったときは 全部の数を 出さない
   }
+  /* 子どものトップ：きろくの説明と けすボタンだけ。先生用ページへは 下の小さな文字のリンク（★11 子どもからXに届きにくく） */
   var card = scTop.querySelector('.card');
-  card.innerHTML = L.has
-    ? '<p class="muted" style="margin:0">きろくは この たんまつの 中にだけ のこります（名前は つかいません）</p>'
-    : '<p class="muted" style="margin:0 0 12px">先生の方へ：場面を えらんで、子どもに くばる リンクと QR を 作れます</p>'
-      + '<div class="row" style="justify-content:center"><a class="btn sub" href="sensei.html" target="_top" style="min-height:46px;padding:8px 16px">🧑‍🏫 先生用ページ</a></div>';
-  card.insertAdjacentHTML('beforeend', '<p style="margin:12px 0 0"><button class="wbClear" id="wbClear" type="button">この たんまつの きろくを けす</button></p>');
+  card.innerHTML = '<p class="muted" style="margin:0">きろくは この たんまつの 中にだけ のこります（名前は つかいません）</p>'
+    + '<p style="margin:8px 0 0"><button class="wbClear" id="wbClear" type="button">この たんまつの きろくを けす</button></p>';
+  if (!L.has) card.insertAdjacentHTML('afterend', '<p class="wbTeacher"><a href="sensei.html" target="_top">先生の方へ：場面をえらんで、配るリンクとQRを作る</a></p>');
   if (L.bad) heroTag.insertAdjacentHTML('afterend', '<p class="wbWarn">リンクの 中身が 読めませんでした。ふつうに あそべます。</p>');
+  else if (L.dropped) heroTag.insertAdjacentHTML('afterend', '<p class="wbWarn">リンクの 場面の うち ' + L.dropped + 'こは 読めませんでした。</p>');
   if (L.tryOnly) document.body.insertAdjacentHTML('beforeend', '<div class="wbTry">先生の おためし（きろく なし）</div>');
   $('wbClear').addEventListener('click', function () {
     modal('<h3>きろくを けしますか？</h3><p class="muted">クリアした 場面と まちがえた 場面の きろくが きえます。もとに もどせません。</p>'
@@ -3932,13 +3950,63 @@ function hideXCard(){ clearTimeout(xCardTimer); $('xCard').classList.remove('on'
       else { openMode(); return; }
     } else if (!L.free && id === 'scMode') id = 'scTop';
     origShow(id);
-    if (id === 'scMode') { $('modeWho').textContent = L.has && L.free ? 'すきな ものを えらんでね' : 'えらんでね'; }
+    if (id === 'scMode') {
+      $('modeWho').textContent = L.has && L.free ? 'すきな ものを えらんでね' : 'えらんでね';
+      var sub = $('scMode').querySelector('.mcsub');
+      if (sub) sub.textContent = (L.ids && S.myMission) ? (S.missCount ? '先生から・きみの まちがえた場面' : '先生から') : 'きみの まちがえた場面';
+    }
     if (id === 'scPick') { $('pickHead').textContent = ''; }
     if (id === 'scDone') {
       $('doneTitle').textContent = 'おつかれさま！';
       var menuBtn = $('scDone').querySelector('[data-back="scMode"]');
       if (menuBtn) menuBtn.style.display = L.free ? '' : 'none';
+      drawFurikaeri_();
     }
+    if (id === 'scPlay' || id === 'scCompare') { if (S.webRunStart !== S.scenes) { S.webRunStart = S.scenes; S.webAns = []; } }
+  };
+
+  /* ---- きょうの ふりかえり（おわりの画面）：えらんだ答えと、ほかの えらび方だと どうなったか ---- */
+  S.webAns = [];
+  var origQueue = window.queueAnswer;
+  window.queueAnswer = function (p) {
+    try {
+      if (p && p.phase !== 'きけんはっけん' && p.phase !== 'もう一歩') {
+        var sc = (S.scenes || []).filter(function (s) { return s.id === p.sceneId; })[0];
+        S.webAns = (S.webAns || []).filter(function (a) { return a.id !== p.sceneId; });
+        S.webAns.push({ id: p.sceneId, title: sc ? sc.title : String(p.title || ''), pick: p.choiceText, j: p.judge, ch: sc ? sc.ch : null });
+      }
+    } catch (e) {}
+    return origQueue(p);
+  };
+  function drawFurikaeri_() {
+    var box = $('wbFuri');
+    if (!box) { $('scDone').querySelector('.card').insertAdjacentHTML('afterend', '<div class="card" id="wbFuriCard"><h3>きょうの ふりかえり</h3><div id="wbFuri"></div></div>'); box = $('wbFuri'); }
+    var list = S.webAns || [];
+    $('wbFuriCard').style.display = list.length ? '' : 'none';
+    var cls = function (j) { return j === '○' ? 'ok' : (j === '△' ? 'mid' : 'ng'); };
+    box.innerHTML = list.map(function (a) {
+      var others = (a.ch || []).filter(function (c) { return c.t !== a.pick; }).map(function (c) {
+        return '<li><span class="mk ' + cls(c.j) + '">' + esc(c.j) + '</span> ' + esc(c.t) + (c.r ? '<br><span class="muted">→ ' + esc(c.r) + '</span>' : '') + '</li>';
+      }).join('');
+      return '<div class="wbFuriItem"><div class="wbFuriT">' + esc(a.title) + '</div>'
+        + '<div>きみの えらんだ: <span class="mk ' + cls(a.j) + '">' + esc(a.j) + '</span> ' + esc(a.pick) + '</div>'
+        + (others ? '<details><summary>ほかの えらび方だと どうなる？</summary><ul>' + others + '</ul></details>' : '') + '</div>';
+    }).join('');
+  }
+
+  /* ---- くらべて：ワンポイント（答え）は 答えたあとに 出す ---- */
+  var origPlayCmp = window.playCompare, origAnsCmp = window.answerCompare;
+  window.playCompare = function (i) { $('scCompare').classList.remove('wbAnswered'); return origPlayCmp(i); };
+  window.answerCompare = function (o) { $('scCompare').classList.add('wbAnswered'); return origAnsCmp(o); };
+
+  /* ---- とっさ：せまい画面では 選択肢が出たら そこまで 送る（時間内に 全部 見えるように） ---- */
+  var origRender = window.renderChoices;
+  window.renderChoices = function () {
+    var r = origRender.apply(this, arguments);
+    if (S.mode === 'tossa' && window.innerHeight < 900) {
+      setTimeout(function () { var a = $('choiceArea'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+    }
+    return r;
   };
 
   /* ---- はじめる：クラス・名前の かわりに この端末の 1人として はじめる ---- */
